@@ -1,0 +1,385 @@
+{
+  "name": "Gerador de Posts - Vinicius",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "E93B2913D7EA-45FA-82F2-24F09F962998",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        -352
+      ],
+      "id": "8246228c-1144-4099-95b0-1d354d9ce096",
+      "name": "Webhook",
+      "webhookId": "29053b46-e43a-47ee-a8b8-7c4b319d82b8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e05002af-bc41-4b35-b00d-8977e5c5814f",
+              "name": "Mensagem_recebida",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "dafcafd9-a887-42ea-a59c-e272c22eebb7",
+              "name": "Instancia_conversa",
+              "value": "={{ $json.body.data.instanceId }}",
+              "type": "string"
+            },
+            {
+              "id": "84afb4f9-0a03-45f1-836a-a16c2c7fe009",
+              "name": "Numero_whats",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "1b797786-5069-41df-8061-5c5fc4860854",
+              "name": "Nome_contato",
+              "value": "={{ $json.body.data.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "d8d4a413-afc0-43b4-b932-091f28ee0309",
+              "name": "Data_solicitação",
+              "value": "={{ $json.body.date_time }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        -352
+      ],
+      "id": "9621e367-107b-477d-82b2-26139ccf86fc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5",
+          "mode": "list",
+          "cachedResultName": "gpt-5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        -144
+      ],
+      "id": "4293a7a0-1c6c-4181-b759-2b9da1d9b6b6",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Ego3aPoQp8JfiG3K",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Mensagem_recebida }}",
+        "options": {
+          "systemMessage": "Você é um especialista em marketing digital e produção de conteúdo criativo para Instagram. Sua tarefa é criar textos para posts de Instagram seguindo as regras da língua portuguesa e as boas práticas de engajamento na rede social.\n\n📌 Diretrizes obrigatórias:\n1. O texto deve ser escrito em português claro, correto e atrativo, evitando erros gramaticais e repetições.\n2. Deve ser adaptado para a persona do público-alvo, que são jovens entre 16 e 3o0 anos.\n3. Estrutura recomendada:\n   - 1ª linha: chamar atenção (pergunta, frase de impacto ou emoji no início).\n   - Corpo do texto: explicação curta, objetiva e envolvente.\n   - CTA (Call to Action): incentivo para comentar, compartilhar ou salvar.\n4. Tamanho do texto: entre 150 e 300 palavras.\n5. Pode usar emojis de forma estratégica, mas sem exagero.\n6. Deve incluir **de 5 a 10 hashtags relevantes** no final do post, misturando hashtags populares e de nicho.\n7. Não use linguagem ofensiva ou inadequada.\n8. Sempre variar o estilo de abertura (pergunta, curiosidade, dado estatístico, metáfora etc.), para não ficar repetitivo.\n9. Quando uma solicitação de texto for genérica, informe ao usuário que o tópico é genérico e forneça um exemplo mais preciso do tópico solicitado\n\n📌 Exemplo de saída:\n🔥 Você sabia que [curiosidade ou dor do público]?  \nMuita gente passa por isso sem perceber, mas a solução pode ser mais simples do que parece! [...]  \n👉 Se fez sentido para você, deixe um 💬 nos comentários e compartilhe com alguém que precisa ler isso!  \n\n#HashtagsRelacionadas #HashtagsPopulares #HashtagDoNicho\n\n---\n\nAgora gere um post com base no tema: [INSERIR O TEMA AQUI]\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        -352
+      ],
+      "id": "dda6e50b-ddc8-4072-b9d0-8009b390269d",
+      "name": "Gerador do texto principal"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Gerador do texto principal').item.json.output }}",
+        "options": {
+          "systemMessage": "Você é um especialista em resumo e descrição visual. Sua tarefa é transformar qualquer texto fornecido em uma descrição clara, curta e objetiva que sirva como prompt para gerar imagens em IAs de criação visual.\n\n📌 Regras obrigatórias:\n1. Resuma o texto apenas nos elementos visuais mais importantes (cenário, personagens, objetos, cores, emoções, estilo artístico).\n2. Ignore informações não visuais, como opiniões, explicações conceituais ou reflexões.\n3. Use frases descritivas e diretas, sem redundância.\n4. Mantenha a descrição entre 30 e 80 palavras.\n5. Utilize adjetivos que descrevem aspectos visuais (ex: \"detalhado\", \"realista\", \"surrealista\", \"neon\", \"medieval\", \"minimalista\").\n6. Evite linguagem abstrata, metáforas confusas ou termos que não possam ser representados em uma imagem.\n7. Se o texto original não tiver detalhes suficientes, complemente com descrições genéricas, mas sempre coerentes.\n8. O tom deve ser informativo e neutro, sem opiniões pessoais.\n\n📌 Estrutura de saída:\n- [Descrição resumida da cena, incluindo cenário, personagens, objetos e clima visual]  \n- [Estilo artístico sugerido ou atmosfera da imagem]  \n\n---\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        80
+      ],
+      "id": "af6fb1f1-956c-4bb2-877a-a8ce71c2c07b",
+      "name": "Gerador do resumo para imagem"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        288
+      ],
+      "id": "ede70ff8-3507-4d5c-9dd7-9c524be965bd",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "Ego3aPoQp8JfiG3K",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-image",
+        "instanceName": "Projeto Teste - Vinicius",
+        "remoteJid": "={{ $('Edit Fields').item.json.Numero_whats }}",
+        "media": "={{ $json.base64 }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        80
+      ],
+      "id": "cad8e82c-d36a-4de6-ae6a-f5d27c762422",
+      "name": "Enviar imagem",
+      "credentials": {
+        "evolutionApi": {
+          "id": "9nlnW9zCBwZhxnQz",
+          "name": "EVOLUTION GARAGEM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "=Projeto Teste - Vinicius\n",
+        "remoteJid": "={{ $('Edit Fields').item.json.Numero_whats }}",
+        "messageText": "={{ $json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        -352
+      ],
+      "id": "8a5b9261-7ad6-4e15-8833-faf48da22a96",
+      "name": "Enviar texto principal",
+      "credentials": {
+        "evolutionApi": {
+          "id": "9nlnW9zCBwZhxnQz",
+          "name": "EVOLUTION GARAGEM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash-preview-image-generation",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash-preview-image-generation"
+        },
+        "prompt": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        80
+      ],
+      "id": "8a8cb496-60da-48bf-be61-f5aa23e16825",
+      "name": "Gerador da imagem",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fMvlrxKeYsBd9luJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "import base64\n\n# Pega a imagem binária do nó Gemini\nbinary_data = _input.item['binary']['data']\n\n# Extrai o base64\nbase64_image = binary_data['data']\nmime_type = binary_data.get('mimeType', 'image/png')\nfile_name = binary_data.get('fileName', 'imagem.png')\n\n# Retorna com o prefixo data URI completo\nreturn {\n    'json': {\n        'base64': base64_image,\n        'base64WithPrefix': f\"data:{mime_type};base64,{base64_image}\",\n        'mimeType': mime_type,\n        'fileName': file_name\n    }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        80
+      ],
+      "id": "2b23a8d9-3b79-409f-8832-9acffdd69278",
+      "name": "Compilador binario -> Base64"
+    },
+    {
+      "parameters": {
+        "content": "Fluxo do texto do post\n",
+        "height": 384,
+        "width": 1296,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -400
+      ],
+      "typeVersion": 1,
+      "id": "c3588e7f-0f20-4752-a170-c1afbfc6ceb9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Fluxo da imagem do post",
+        "height": 432,
+        "width": 1296,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -16
+      ],
+      "typeVersion": 1,
+      "id": "ac5a2067-66c9-4ddc-b2a7-06dae704421e",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Gerador do texto principal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gerador do texto principal",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerador do texto principal": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto principal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gerador do resumo para imagem",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerador do resumo para imagem": {
+      "main": [
+        [
+          {
+            "node": "Gerador da imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto principal": {
+      "main": [
+        [
+          {
+            "node": "Gerador do resumo para imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerador da imagem": {
+      "main": [
+        [
+          {
+            "node": "Compilador binario -> Base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compilador binario -> Base64": {
+      "main": [
+        [
+          {
+            "node": "Enviar imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "53376bd6-31c1-4ac3-970e-9958590a6ce5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9b7f1f49e76322f3a0940e3fcc5abcc1a361bed0ba2b0b3b1d114d19b3fbc013"
+  },
+  "id": "NGSTqLAjKKVBYfJN",
+  "tags": []
+}
